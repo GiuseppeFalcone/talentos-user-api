@@ -4,7 +4,7 @@ import com.certimetergroup.easycv.commons.dto.authentication.Credential;
 import com.certimetergroup.easycv.commons.dto.user.CreateUserDto;
 import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
 import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
-import com.certimetergroup.easycv.commons.response.Response;
+import com.certimetergroup.easycv.commons.dto.Response;
 import com.certimetergroup.easycv.commons.dto.user.UserDto;
 import com.certimetergroup.easycv.userapi.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
