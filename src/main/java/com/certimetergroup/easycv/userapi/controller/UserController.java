@@ -1,0 +1,70 @@
+package com.certimetergroup.easycv.userapi.controller;
+
+import com.certimetergroup.easycv.commons.dto.authentication.Credential;
+import com.certimetergroup.easycv.commons.dto.user.CreateUserDto;
+import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
+import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
+import com.certimetergroup.easycv.commons.response.Response;
+import com.certimetergroup.easycv.commons.dto.user.UserDto;
+import com.certimetergroup.easycv.userapi.service.UserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.web.PagedModel;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/users")
+@RequiredArgsConstructor
+@Validated
+@Tag(name = "Users", description = "Operations on user related data")
+public class UserController {
+    private final UserService userService;
+
+    @GetMapping
+    public ResponseEntity<Response<PagedModel<UserDto>>> getUsers(
+            @RequestParam(defaultValue = "1") @Positive(message = "Page must be >= 1") Integer page,
+            @RequestParam(defaultValue = "5") @Positive(message = "Page size must be >= 0") Integer pageSize,
+            @RequestParam(required = false) String queryUsername,
+            @RequestParam(required = false) UserRoleEnum queryRole ){
+        return ResponseEntity.ok().body(
+                new Response<>(ResponseEnum.SUCCESS, userService.getUsers(page, pageSize, queryUsername, queryRole)));
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<Response<UserDto>> getUser(
+            @PathVariable @NotNull(message = "User id required") @Positive(message = "User id must be > 0") Long userId) {
+        Optional<UserDto> optionalUserDto = userService.getUser(userId);
+        if (optionalUserDto.isEmpty())
+            return ResponseEntity.status(ResponseEnum.NOT_FOUND.httpStatus).body(new Response<>(ResponseEnum.NOT_FOUND));
+        return ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, optionalUserDto.get()));
+    }
+
+    @PostMapping
+    public ResponseEntity<Response<Credential>> createUser(@RequestBody CreateUserDto createUserDto) {
+        Credential createdUserCredential = userService.addNewUser(createUserDto);
+        return ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, createdUserCredential));
+    }
+
+    @PutMapping("/{userId}")
+    public ResponseEntity<Response<UserDto>> replaceUserData(
+            @PathVariable @NotNull(message = "User Id must be provided") @Positive(message = "User Id must be > 0") Long userId,
+            @RequestBody UserDto userDto ) {
+        Optional<UserDto> optionalUserDto = userService.replaceUserData(userId, userDto);
+        if (optionalUserDto.isEmpty())
+            return ResponseEntity.status(ResponseEnum.NOT_FOUND.httpStatus).body(new Response<>(ResponseEnum.NOT_FOUND));
+        return ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, optionalUserDto.get()));
+    }
+
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Response<Void>> deleteUser(
+            @PathVariable @NotNull(message = "User Id must be provided") @Positive(message = "User Id must be > 0") Long userId) {
+        userService.deleteUser(userId);
+        return ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS));
+    }
+}

@@ -1,0 +1,79 @@
+package com.certimetergroup.easycv.userapi.service;
+
+import com.certimetergroup.easycv.commons.dto.authentication.Credential;
+import com.certimetergroup.easycv.commons.dto.user.CreateUserDto;
+import com.certimetergroup.easycv.commons.dto.user.UserDto;
+import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
+import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
+import com.certimetergroup.easycv.commons.exception.FailureException;
+import com.certimetergroup.easycv.userapi.mapper.UserDomainOptionMapper;
+import com.certimetergroup.easycv.userapi.mapper.UserMapper;
+import com.certimetergroup.easycv.userapi.model.User;
+import com.certimetergroup.easycv.userapi.repository.UserRepository;
+import com.certimetergroup.easycv.userapi.utils.CredentialUtils;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedModel;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+    private final UserRepository userRepository;
+    private final UserDomainOptionMapper userDomainOptionMapper;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    public PagedModel<UserDto> getUsers(Integer page, Integer pageSize, String queryUsername,
+                                        UserRoleEnum queryRole) {
+        Pageable paging = PageRequest.of(page - 1, pageSize);
+        Page<User> resultPage;
+        if (queryUsername != null) {
+            if (queryRole != null) {
+                resultPage = userRepository.findAllByRoleIgnoreCaseAndUsernameContainingIgnoreCase(paging, queryRole.name(), queryUsername);
+            } else {
+                resultPage = userRepository.findAllByUsernameContainingIgnoreCase(paging, queryUsername);
+            }
+        } else if (queryRole != null) {
+            resultPage = userRepository.findAllByRoleIgnoreCase(paging, queryRole.name());
+        } else {
+            resultPage = userRepository.findAll(paging);
+        }
+        return new PagedModel<>(resultPage.map(userMapper::toDto));
+    }
+
+    public Optional<UserDto> getUser(Long userId) {
+        Optional<User> optionalUser = userRepository.findById(userId);
+        return optionalUser.map(userMapper::toDto);
+    }
+
+    public Credential addNewUser(CreateUserDto createUserDto) {
+        User createdUser = userMapper.toEntityFromCreateDto(createUserDto);
+        String username = CredentialUtils.createUsername(createdUser.getFirstName(), createdUser.getLastName());
+        String password = CredentialUtils.createPassword();
+        createdUser.setUsername(username);
+        createdUser.setPasswordHash(passwordEncoder.encode(password));
+        userRepository.save(createdUser);
+        return Credential.builder().username(username).password(password).build();
+    }
+
+    public Optional<UserDto> replaceUserData(Long userId, UserDto userDto) {
+        if (!userId.equals(userDto.getUserId()))
+            throw new FailureException(ResponseEnum.BAD_REQUEST, "Path user id does not match body user id");
+        Optional<User> optionalUser = userRepository.findById(userId);
+        if (optionalUser.isEmpty())
+            throw new FailureException(ResponseEnum.NOT_FOUND, "No user found with provided id");
+        User user = optionalUser.get();
+        userMapper.updateEntityFromDto(user, userDto, user.getManager(), user.getEmployees(), userDomainOptionMapper.toEntitySet(userDto.getUserDomainOptions(), user));
+        return Optional.of(userMapper.toDto(userRepository.save(user)));
+    }
+
+    public void deleteUser(Long userId) {
+        userRepository.deleteById(userId);
+    }
+}

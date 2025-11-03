@@ -1,0 +1,64 @@
+package com.certimetergroup.easycv.userapi.controller;
+
+import com.certimetergroup.easycv.commons.exception.FailureException;
+import com.certimetergroup.easycv.commons.response.Response;
+import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
+import jakarta.validation.ConstraintViolationException;
+import org.hibernate.JDBCException;
+import org.hibernate.exception.JDBCConnectionException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+public class ExceptionController {
+    @ExceptionHandler(FailureException.class)
+    public ResponseEntity<Response<Void>> handleFailureException(FailureException failureException) {
+        return ResponseEntity.status(failureException.getResponseEnum().httpStatus).body(new Response<>(failureException.getResponseEnum()));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Response<Void>> handleException(Exception exception)  {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new Response<>(ResponseEnum.INTERNAL_SERVER_ERROR));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Response<Map<String, String>>> handleRequestBody(MethodArgumentNotValidException exception) {
+        Map<String, String> errors = new HashMap<>();
+        exception.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage())
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new Response<>(ResponseEnum.BAD_REQUEST, errors));
+    }
+
+    @ExceptionHandler(BindException.class)
+    public ResponseEntity<Response<Map<String, String>>> handleBindException(BindException exception) {
+        Map<String, String> errors = new HashMap<>();
+        exception.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage())
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new Response<>(ResponseEnum.BAD_REQUEST, errors));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Response<Map<String, String>>> handleConstraint(ConstraintViolationException exception) {
+        Map<String,String> errors = new HashMap<>();
+        exception.getConstraintViolations().forEach(violation -> {
+            String path = violation.getPropertyPath().toString();
+            errors.put(path, violation.getMessage());
+        });
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new Response<>(ResponseEnum.BAD_REQUEST, errors));
+    }
+
+    @ExceptionHandler({JDBCException.class, JDBCConnectionException.class})
+    public ResponseEntity<Response<Void>> handleJDBCException(Exception exception) {
+        return ResponseEntity.status(ResponseEnum.DATABASE_ERROR.httpStatus).body(new Response<>(ResponseEnum.DATABASE_ERROR));
+    }
+}
+
