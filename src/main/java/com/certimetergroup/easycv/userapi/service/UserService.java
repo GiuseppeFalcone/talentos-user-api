@@ -1,8 +1,8 @@
 package com.certimetergroup.easycv.userapi.service;
 
-import com.certimetergroup.easycv.commons.dto.authentication.Credential;
-import com.certimetergroup.easycv.commons.dto.user.CreateUserDto;
-import com.certimetergroup.easycv.commons.dto.user.UserDto;
+import com.certimetergroup.easycv.commons.response.dto.authentication.Credential;
+import com.certimetergroup.easycv.commons.response.dto.user.CreateUserDto;
+import com.certimetergroup.easycv.commons.response.dto.user.UserDto;
 import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
 import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
 import com.certimetergroup.easycv.commons.exception.FailureException;
