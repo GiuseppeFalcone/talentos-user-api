@@ -10,7 +10,7 @@ import com.certimetergroup.easycv.userapi.mapper.UserDomainOptionMapper;
 import com.certimetergroup.easycv.userapi.mapper.UserMapper;
 import com.certimetergroup.easycv.userapi.model.User;
 import com.certimetergroup.easycv.userapi.repository.UserRepository;
-import com.certimetergroup.easycv.userapi.utils.CredentialUtils;
+import com.certimetergroup.easycv.userapi.utility.CredentialUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -29,11 +30,12 @@ public class UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
+    @Transactional(readOnly = true)
     public PagedModel<UserDto> getUsers(Integer page, Integer pageSize, String queryUsername,
                                         UserRoleEnum queryRole) {
         Pageable paging = PageRequest.of(page - 1, pageSize);
         Page<User> resultPage;
-        if (queryUsername != null) {
+        if (queryUsername != null && !queryUsername.isBlank()) {
             if (queryRole != null) {
                 resultPage = userRepository.findAllByRoleIgnoreCaseAndUsernameContainingIgnoreCase(paging, queryRole.name(), queryUsername);
             } else {
@@ -46,22 +48,34 @@ public class UserService {
         }
         return new PagedModel<>(resultPage.map(userMapper::toDto));
     }
-
+    @Transactional(readOnly = true)
     public Optional<UserDto> getUser(Long userId) {
         Optional<User> optionalUser = userRepository.findById(userId);
         return optionalUser.map(userMapper::toDto);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<User> getUserEntity(Long userId) {
+        return userRepository.findById(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<User> getUserEntity(String username) {
+        return userRepository.findByUsername(username);
+    }
+
+    @Transactional
     public Credential addNewUser(CreateUserDto createUserDto) {
         User createdUser = userMapper.toEntityFromCreateDto(createUserDto);
-        String username = CredentialUtils.createUsername(createdUser.getFirstName(), createdUser.getLastName());
-        String password = CredentialUtils.createPassword();
+        String username = CredentialUtil.createUsername(createdUser.getFirstName(), createdUser.getLastName());
+        String password = CredentialUtil.createPassword();
         createdUser.setUsername(username);
         createdUser.setPasswordHash(passwordEncoder.encode(password));
         userRepository.save(createdUser);
         return Credential.builder().username(username).password(password).build();
     }
 
+    @Transactional
     public Optional<UserDto> replaceUserData(Long userId, UserDto userDto) {
         if (!userId.equals(userDto.getUserId()))
             throw new FailureException(ResponseEnum.BAD_REQUEST, "Path user id does not match body user id");
@@ -73,7 +87,14 @@ public class UserService {
         return Optional.of(userMapper.toDto(userRepository.save(user)));
     }
 
+    @Transactional
     public void deleteUser(Long userId) {
         userRepository.deleteById(userId);
+    }
+
+    @Transactional
+    public void updateRefreshToken(User user, String refreshToken) {
+        user.setRefreshToken(refreshToken.strip());
+        userRepository.save(user);
     }
 }

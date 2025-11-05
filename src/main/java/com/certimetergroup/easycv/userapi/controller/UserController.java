@@ -40,9 +40,7 @@ public class UserController {
     public ResponseEntity<Response<UserDto>> getUser(
             @PathVariable @NotNull(message = "User id required") @Positive(message = "User id must be > 0") Long userId) {
         Optional<UserDto> optionalUserDto = userService.getUser(userId);
-        if (optionalUserDto.isEmpty())
-            return ResponseEntity.status(ResponseEnum.NOT_FOUND.httpStatus).body(new Response<>(ResponseEnum.NOT_FOUND));
-        return ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, optionalUserDto.get()));
+        return optionalUserDto.map(userDto -> ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, userDto))).orElseGet(() -> ResponseEntity.status(ResponseEnum.NOT_FOUND.httpStatus).body(new Response<>(ResponseEnum.NOT_FOUND)));
     }
 
     @PostMapping
@@ -56,9 +54,7 @@ public class UserController {
             @PathVariable @NotNull(message = "User Id must be provided") @Positive(message = "User Id must be > 0") Long userId,
             @RequestBody UserDto userDto ) {
         Optional<UserDto> optionalUserDto = userService.replaceUserData(userId, userDto);
-        if (optionalUserDto.isEmpty())
-            return ResponseEntity.status(ResponseEnum.NOT_FOUND.httpStatus).body(new Response<>(ResponseEnum.NOT_FOUND));
-        return ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, optionalUserDto.get()));
+        return optionalUserDto.map(dto -> ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, dto))).orElseGet(() -> ResponseEntity.status(ResponseEnum.NOT_FOUND.httpStatus).body(new Response<>(ResponseEnum.NOT_FOUND)));
     }
 
     @DeleteMapping("/{userId}")
