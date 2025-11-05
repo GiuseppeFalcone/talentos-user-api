@@ -1,6 +1,6 @@
 package com.certimetergroup.easycv.userapi.controller;
 
-import com.certimetergroup.easycv.commons.response.dto.authentication.Credential;
+import com.certimetergroup.easycv.commons.response.authentication.Credential;
 import com.certimetergroup.easycv.commons.response.dto.user.CreateUserDto;
 import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
 import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;

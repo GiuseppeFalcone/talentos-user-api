@@ -61,4 +61,3 @@ public class ExceptionController {
         return ResponseEntity.status(ResponseEnum.DATABASE_ERROR.httpStatus).body(new Response<>(ResponseEnum.DATABASE_ERROR));
     }
 }
-
