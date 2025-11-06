@@ -24,7 +24,6 @@ import java.util.Set;
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-
     private final JwtService jwtService;
     private final UserService userService;
     private final RequestContext requestContext;
@@ -43,6 +42,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 throw new FailureException(ResponseEnum.NOT_FOUND);
 
             requestContext.setUserId(optionalUserDto.get().getUserId());
+            requestContext.setManagerId(optionalUserDto.get().getManagerId());
+            requestContext.setEmployeeIds(optionalUserDto.get().getEmployeeIds());
             requestContext.setUserRole(optionalUserDto.get().getRole());
             requestContext.setAccessToken(accessToken);
 

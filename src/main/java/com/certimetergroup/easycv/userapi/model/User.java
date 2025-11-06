@@ -98,5 +98,4 @@ public class User {
         this.userDomainOptions.remove(userDomainOption);
         userDomainOption.setUser(null);
     }
-
 }

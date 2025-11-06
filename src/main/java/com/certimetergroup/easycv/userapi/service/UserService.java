@@ -6,36 +6,55 @@ import com.certimetergroup.easycv.commons.response.dto.user.UserDto;
 import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
 import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
 import com.certimetergroup.easycv.commons.exception.FailureException;
+import com.certimetergroup.easycv.userapi.context.RequestContext;
 import com.certimetergroup.easycv.userapi.mapper.UserDomainOptionMapper;
 import com.certimetergroup.easycv.userapi.mapper.UserMapper;
 import com.certimetergroup.easycv.userapi.model.User;
 import com.certimetergroup.easycv.userapi.repository.UserRepository;
+import com.certimetergroup.easycv.userapi.repository.UserSpecification;
 import com.certimetergroup.easycv.userapi.utility.CredentialUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.web.PagedModel;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
+    private final RequestContext requestContext;
     private final UserRepository userRepository;
-    private final UserDomainOptionMapper userDomainOptionMapper;
-    private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
+    private final UserDomainOptionMapper userDomainOptionMapper;
 
     @Transactional(readOnly = true)
     public PagedModel<UserDto> getUsers(Integer page, Integer pageSize, String queryUsername,
                                         UserRoleEnum queryRole) {
         Pageable paging = PageRequest.of(page - 1, pageSize);
-        Page<User> resultPage;
-        if (queryUsername != null && !queryUsername.isBlank()) {
+
+        Specification<User> spec = Specification.unrestricted();
+        if (StringUtils.hasText(queryUsername)) {
+            spec = spec.and(UserSpecification.containsUsername(queryUsername));
+        }
+
+        if (queryRole != null)
+            spec = spec.and(UserSpecification.hasRole(queryRole));
+
+        if (requestContext.getUserRole() == UserRoleEnum.MANAGER) {
+            spec = spec.and(UserSpecification.idIn(requestContext.getEmployeeIds()));
+        }
+
+        Page<User> resultPage = userRepository.findAll(spec, paging);
+
+        /*if (queryUsername != null && !queryUsername.isBlank()) {
             if (queryRole != null) {
                 resultPage = userRepository.findAllByRoleIgnoreCaseAndUsernameContainingIgnoreCase(paging, queryRole.name(), queryUsername);
             } else {
@@ -45,9 +64,10 @@ public class UserService {
             resultPage = userRepository.findAllByRoleIgnoreCase(paging, queryRole.name());
         } else {
             resultPage = userRepository.findAll(paging);
-        }
+        }*/
         return new PagedModel<>(resultPage.map(userMapper::toDto));
     }
+
     @Transactional(readOnly = true)
     public Optional<UserDto> getUser(Long userId) {
         Optional<User> optionalUser = userRepository.findById(userId);

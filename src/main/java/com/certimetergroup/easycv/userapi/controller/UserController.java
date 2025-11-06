@@ -6,6 +6,7 @@ import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
 import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
 import com.certimetergroup.easycv.commons.response.Response;
 import com.certimetergroup.easycv.commons.response.dto.user.UserDto;
+import com.certimetergroup.easycv.userapi.service.AuthorizationService;
 import com.certimetergroup.easycv.userapi.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
@@ -25,13 +26,15 @@ import java.util.Optional;
 @Tag(name = "Users", description = "Operations on user related data")
 public class UserController {
     private final UserService userService;
+    private final AuthorizationService authorizationService;
 
     @GetMapping
     public ResponseEntity<Response<PagedModel<UserDto>>> getUsers(
             @RequestParam(defaultValue = "1") @Positive(message = "Page must be >= 1") Integer page,
             @RequestParam(defaultValue = "5") @Positive(message = "Page size must be >= 0") Integer pageSize,
             @RequestParam(required = false) String queryUsername,
-            @RequestParam(required = false) UserRoleEnum queryRole ){
+            @RequestParam(required = false) UserRoleEnum queryRole){
+        authorizationService.checkGetUsers();
         return ResponseEntity.ok().body(
                 new Response<>(ResponseEnum.SUCCESS, userService.getUsers(page, pageSize, queryUsername, queryRole)));
     }
@@ -39,12 +42,14 @@ public class UserController {
     @GetMapping("/{userId}")
     public ResponseEntity<Response<UserDto>> getUser(
             @PathVariable @NotNull(message = "User id required") @Positive(message = "User id must be > 0") Long userId) {
+        authorizationService.checkGetUser(userId);
         Optional<UserDto> optionalUserDto = userService.getUser(userId);
         return optionalUserDto.map(userDto -> ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, userDto))).orElseGet(() -> ResponseEntity.status(ResponseEnum.NOT_FOUND.httpStatus).body(new Response<>(ResponseEnum.NOT_FOUND)));
     }
 
     @PostMapping
     public ResponseEntity<Response<Credential>> createUser(@RequestBody CreateUserDto createUserDto) {
+        authorizationService.checkPostAndDelete();
         Credential createdUserCredential = userService.addNewUser(createUserDto);
         return ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, createdUserCredential));
     }
@@ -53,6 +58,7 @@ public class UserController {
     public ResponseEntity<Response<UserDto>> replaceUserData(
             @PathVariable @NotNull(message = "User Id must be provided") @Positive(message = "User Id must be > 0") Long userId,
             @RequestBody UserDto userDto ) {
+        authorizationService.checkPut(userId);
         Optional<UserDto> optionalUserDto = userService.replaceUserData(userId, userDto);
         return optionalUserDto.map(dto -> ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS, dto))).orElseGet(() -> ResponseEntity.status(ResponseEnum.NOT_FOUND.httpStatus).body(new Response<>(ResponseEnum.NOT_FOUND)));
     }
@@ -60,6 +66,7 @@ public class UserController {
     @DeleteMapping("/{userId}")
     public ResponseEntity<Response<Void>> deleteUser(
             @PathVariable @NotNull(message = "User Id must be provided") @Positive(message = "User Id must be > 0") Long userId) {
+        authorizationService.checkPostAndDelete();
         userService.deleteUser(userId);
         return ResponseEntity.ok().body(new Response<>(ResponseEnum.SUCCESS));
     }

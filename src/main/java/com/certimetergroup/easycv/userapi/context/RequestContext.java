@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
+import java.util.Set;
+
 @Component
 @RequestScope
 @Data
@@ -13,5 +15,7 @@ import org.springframework.web.context.annotation.RequestScope;
 public class RequestContext {
     private Long userId;
     private UserRoleEnum userRole;
+    private Long managerId;
+    private Set<Long> employeeIds;
     private String accessToken;
 }

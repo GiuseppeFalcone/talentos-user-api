@@ -39,7 +39,7 @@ public class AuthenticationController {
         User user = optionalUser.get();
         String[] tokens = jwtService.generateLoginTokens(user.getId().toString(), user.getUsername(), user.getRole().toString());
 
-        if (!user.getRefreshToken().equals(tokens[1])) {
+        if (user.getRefreshToken() == null || !user.getRefreshToken().equals(tokens[1])) {
             userService.updateRefreshToken(user, tokens[1]);
         }
 
