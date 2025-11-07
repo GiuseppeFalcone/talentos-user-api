@@ -32,6 +32,7 @@ public class JwtClaimsExtractor extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
         try {
             String accessToken = HttpHeaderUtil.sanitizeAccessToken(request.getHeader("Authorization"));
+
             String[] accessTokenSplit = accessToken.split("\\.");
 
             byte[] payloadBytes = Base64.getUrlDecoder().decode(accessTokenSplit[1]);
@@ -44,15 +45,17 @@ public class JwtClaimsExtractor extends OncePerRequestFilter {
 
             requestContext.setUserRole(UserRoleEnum.valueOf((String) claimsMap.get("role")));
             requestContext.setUserId(Long.parseLong((String) claimsMap.get("sub")));
+
             Optional<UserDto> optionalDto = userService.getUser(requestContext.getUserId());
-            if (optionalDto.isEmpty())
+            if (optionalDto.isEmpty() || !optionalDto.get().getRole().equals(requestContext.getUserRole()))
                 throw new FailureException(ResponseEnum.NOT_FOUND);
+
             requestContext.setManagerId(optionalDto.get().getManagerId());
             requestContext.setEmployeeIds(optionalDto.get().getEmployeeIds());
 
             filterChain.doFilter(request, response);
         } catch (Exception exception) {
-            throw new FailureException(ResponseEnum.JWT_MALFORMED);
+            throw new FailureException(ResponseEnum.JWT_MALFORMED, exception);
         }
     }
 }
