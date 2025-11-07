@@ -1,4 +1,4 @@
-package com.certimetergroup.easycv.userapi.repository;
+package com.certimetergroup.easycv.userapi.repository.specification;
 
 import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
 import com.certimetergroup.easycv.userapi.model.User;

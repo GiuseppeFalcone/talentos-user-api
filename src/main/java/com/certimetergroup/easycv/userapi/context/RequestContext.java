@@ -17,5 +17,4 @@ public class RequestContext {
     private UserRoleEnum userRole;
     private Long managerId;
     private Set<Long> employeeIds;
-    private String accessToken;
 }

@@ -11,7 +11,7 @@ import com.certimetergroup.easycv.userapi.mapper.UserDomainOptionMapper;
 import com.certimetergroup.easycv.userapi.mapper.UserMapper;
 import com.certimetergroup.easycv.userapi.model.User;
 import com.certimetergroup.easycv.userapi.repository.UserRepository;
-import com.certimetergroup.easycv.userapi.repository.UserSpecification;
+import com.certimetergroup.easycv.userapi.repository.specification.UserSpecification;
 import com.certimetergroup.easycv.userapi.utility.CredentialUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -54,17 +54,6 @@ public class UserService {
 
         Page<User> resultPage = userRepository.findAll(spec, paging);
 
-        /*if (queryUsername != null && !queryUsername.isBlank()) {
-            if (queryRole != null) {
-                resultPage = userRepository.findAllByRoleIgnoreCaseAndUsernameContainingIgnoreCase(paging, queryRole.name(), queryUsername);
-            } else {
-                resultPage = userRepository.findAllByUsernameContainingIgnoreCase(paging, queryUsername);
-            }
-        } else if (queryRole != null) {
-            resultPage = userRepository.findAllByRoleIgnoreCase(paging, queryRole.name());
-        } else {
-            resultPage = userRepository.findAll(paging);
-        }*/
         return new PagedModel<>(resultPage.map(userMapper::toDto));
     }
 
@@ -72,16 +61,6 @@ public class UserService {
     public Optional<UserDto> getUser(Long userId) {
         Optional<User> optionalUser = userRepository.findById(userId);
         return optionalUser.map(userMapper::toDto);
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<User> getUserEntity(Long userId) {
-        return userRepository.findById(userId);
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<User> getUserEntity(String username) {
-        return userRepository.findByUsername(username);
     }
 
     @Transactional
