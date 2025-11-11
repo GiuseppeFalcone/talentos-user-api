@@ -10,7 +10,7 @@ public class CredentialUtil {
 
     public static String createUsername(String firstName, String lastName) {
         StringBuilder stringBuilder = new StringBuilder();
-        return stringBuilder.append(firstName).append(lastName.length()).toString().toLowerCase();
+        return stringBuilder.append(firstName).append(lastName.length()).append(Math.random()).toString().toLowerCase();
     }
 
     public static String createPassword() {
