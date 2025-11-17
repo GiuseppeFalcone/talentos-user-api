@@ -11,7 +11,6 @@ import java.util.Set;
 @Component
 @RequestScope
 @Data
-@NoArgsConstructor
 public class RequestContext {
     private Long userId;
     private UserRoleEnum userRole;
