@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Order(1)
 @Component
@@ -27,6 +28,7 @@ import java.util.Optional;
 public class JwtClaimsExtractor extends OncePerRequestFilter {
     private final UserService userService;
     private final RequestContext requestContext;
+    private final Set<String> excludedPaths = Set.of("/api/users/auth", "/api/user-api/docs");
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
@@ -57,5 +59,11 @@ public class JwtClaimsExtractor extends OncePerRequestFilter {
         } catch (Exception exception) {
             throw new FailureException(ResponseEnum.JWT_MALFORMED, exception);
         }
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return excludedPaths.stream().anyMatch(path::startsWith);
     }
 }

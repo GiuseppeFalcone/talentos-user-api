@@ -1,4 +1,4 @@
-package com.certimetergroup.easycv.userapi.config;
+package com.certimetergroup.easycv.userapi.config.password;
 
 import com.certimetergroup.easycv.commons.exception.FailureException;
 import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;

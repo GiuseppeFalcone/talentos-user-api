@@ -46,7 +46,7 @@ public class AuthorizationService {
             throw new FailureException(ResponseEnum.UNAUTHORIZED);
     }
 
-    public void checkPut(Long requestedUserId) {
+    public void checkPutAndPatch(Long requestedUserId) {
         switch (requestContext.getUserRole()) {
             case EMPLOYEE, MANAGER -> {
                 boolean isAccessingSelf = requestContext.getUserId().equals(requestedUserId);

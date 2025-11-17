@@ -1,7 +1,9 @@
 package com.certimetergroup.easycv.userapi.mapper;
 
+import com.certimetergroup.easycv.commons.response.authentication.RefreshToken;
 import com.certimetergroup.easycv.commons.response.dto.user.CreateUserDto;
 import com.certimetergroup.easycv.commons.response.dto.user.UserDto;
+import com.certimetergroup.easycv.commons.response.dto.user.UserLightDto;
 import com.certimetergroup.easycv.userapi.model.User;
 import com.certimetergroup.easycv.userapi.model.UserDomainOption;
 import org.mapstruct.Mapper;
@@ -42,8 +44,19 @@ public interface UserMapper {
     @Mapping(target = "email", source = "userDto.email")
     void updateEntityFromDto(@MappingTarget User user, UserDto userDto, User manager, Set<User> employees, Set<UserDomainOption> userDomainOptionSet);
 
+    @Mapping(target = "userId", source = "id")
+    UserLightDto toLightDto(User user);
+
     default Set<Long> usersToIds(Set<User> users) {
         if (users == null || users.isEmpty()) return Collections.emptySet();
         return users.stream().map(User::getId).collect(Collectors.toSet());
     }
+
+    @Mapping(target = "userDomainOptions", ignore = true)
+    @Mapping(target = "passwordHash", ignore = true)
+    @Mapping(target = "manager", ignore = true)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "employees", ignore = true)
+    @Mapping(target = "email", ignore = true)
+    void updateEntityFromLightDto(@MappingTarget User user, UserLightDto userLightDto);
 }
