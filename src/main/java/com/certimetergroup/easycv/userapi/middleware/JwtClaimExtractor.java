@@ -9,6 +9,7 @@ import com.certimetergroup.easycv.userapi.context.RequestContext;
 import com.certimetergroup.easycv.userapi.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
@@ -25,13 +27,13 @@ import java.util.Set;
 @Order(1)
 @Component
 @RequiredArgsConstructor
-public class JwtClaimsExtractor extends OncePerRequestFilter {
+public class JwtClaimExtractor extends OncePerRequestFilter {
     private final UserService userService;
     private final RequestContext requestContext;
     private final Set<String> excludedPaths = Set.of("/api/users/auth", "/api/user-api/docs");
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws IOException, ServletException {
         try {
             String accessToken = HttpHeaderUtil.sanitizeAccessToken(request.getHeader("Authorization"));
 
