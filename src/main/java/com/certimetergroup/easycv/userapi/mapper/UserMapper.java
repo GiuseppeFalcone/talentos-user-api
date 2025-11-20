@@ -1,6 +1,5 @@
 package com.certimetergroup.easycv.userapi.mapper;
 
-import com.certimetergroup.easycv.commons.response.authentication.RefreshToken;
 import com.certimetergroup.easycv.commons.response.dto.user.CreateUserDto;
 import com.certimetergroup.easycv.commons.response.dto.user.UserDto;
 import com.certimetergroup.easycv.commons.response.dto.user.UserLightDto;
@@ -40,7 +39,7 @@ public interface UserMapper {
     @Mapping(target = "firstName", source = "userDto.firstName")
     @Mapping(target = "lastName", source = "userDto.lastName")
     @Mapping(target = "role", source = "userDto.role")
-    @Mapping(target = "userDomainOptions", source = "userDto.userDomainOptions")
+    @Mapping(target = "userDomainOptions", source = "userDomainOptionSet")
     @Mapping(target = "email", source = "userDto.email")
     void updateEntityFromDto(@MappingTarget User user, UserDto userDto, User manager, Set<User> employees, Set<UserDomainOption> userDomainOptionSet);
 

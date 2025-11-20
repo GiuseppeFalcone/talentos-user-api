@@ -111,7 +111,7 @@ public class UserService {
         if (optionalUser.isEmpty())
             throw new FailureException(ResponseEnum.NOT_FOUND, "No user found with provided id");
         User user = optionalUser.get();
-        User manager = this.getUserEntity(userDto.getUserId());
+        User manager = this.getUserEntity(userDto.getManagerId());
         Set<User> employees = Set.copyOf(userRepository.findAllById(userDto.getEmployeeIds()));
         userMapper.updateEntityFromDto(user, userDto, manager, employees, userDomainOptionMapper.toEntitySet(userDto.getUserDomainOptions(), user));
         return Optional.of(userMapper.toDto(userRepository.save(user)));
