@@ -30,7 +30,7 @@ public class AuthorizationService {
             }
             case MANAGER -> {
                 boolean isAccessingSelf = requestContext.getUserId().equals(requestedUserId);
-                boolean isAccessingManager = requestContext.getManagerId().equals(requestedUserId);
+                boolean isAccessingManager = requestContext.getManagerId() != null && requestContext.getManagerId().equals(requestedUserId);
                 boolean isAccessingEmployee = requestContext.getEmployeeIds().contains(requestedUserId);
 
                 if (!(isAccessingSelf || isAccessingManager || isAccessingEmployee))

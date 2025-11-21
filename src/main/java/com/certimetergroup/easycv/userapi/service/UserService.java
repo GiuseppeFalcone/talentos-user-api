@@ -38,7 +38,7 @@ public class UserService {
     private final UserDomainOptionMapper userDomainOptionMapper;
 
     @Transactional(readOnly = true)
-    public PagedModel<UserDto> getUsers(Integer page, Integer pageSize, String queryUsername,
+    public PagedModel<UserLightDto> getUsers(Integer page, Integer pageSize, String queryUsername,
                                         UserRoleEnum queryRole) {
         Pageable paging = PageRequest.of(page - 1, pageSize);
 
@@ -56,7 +56,7 @@ public class UserService {
 
         Page<User> resultPage = userRepository.findAll(spec, paging);
 
-        return new PagedModel<>(resultPage.map(userMapper::toDto));
+        return new PagedModel<>(resultPage.map(userMapper::toLightDto));
     }
 
     @Transactional(readOnly = true)

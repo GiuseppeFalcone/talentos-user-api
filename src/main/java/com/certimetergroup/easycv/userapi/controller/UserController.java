@@ -31,7 +31,7 @@ public class UserController {
     private final AuthorizationService authorizationService;
 
     @GetMapping
-    public ResponseEntity<Response<PagedModel<UserDto>>> getUsers(
+    public ResponseEntity<Response<PagedModel<UserLightDto>>> getUsers(
             @RequestParam(defaultValue = "1") @Positive(message = "Page must be >= 1") Integer page,
             @RequestParam(defaultValue = "5") @Positive(message = "Page size must be >= 0") Integer pageSize,
             @RequestParam(required = false) String queryUsername,
