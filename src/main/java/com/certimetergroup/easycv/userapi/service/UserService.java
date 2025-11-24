@@ -23,6 +23,7 @@ import org.springframework.data.web.PagedModel;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.Optional;
@@ -38,13 +39,13 @@ public class UserService {
     private final UserDomainOptionMapper userDomainOptionMapper;
 
     @Transactional(readOnly = true)
-    public PagedModel<UserLightDto> getUsers(Integer page, Integer pageSize, String queryUsername,
-                                        UserRoleEnum queryRole) {
+    public PagedModel<UserLightDto> getUsers(Integer page, Integer pageSize, String searchString,
+                                        UserRoleEnum queryRole, Set<Long> domainOptionIds) {
         Pageable paging = PageRequest.of(page - 1, pageSize);
 
         Specification<User> spec = Specification.unrestricted();
-        if (StringUtils.hasText(queryUsername)) {
-            spec = spec.and(UserSpecification.containsUsername(queryUsername));
+        if (StringUtils.hasText(searchString)) {
+            spec = spec.and(UserSpecification.search(searchString));
         }
 
         if (queryRole != null)
@@ -52,6 +53,10 @@ public class UserService {
 
         if (requestContext.getUserRole() == UserRoleEnum.MANAGER) {
             spec = spec.and(UserSpecification.idIn(requestContext.getEmployeeIds()));
+        }
+
+        if (!CollectionUtils.isEmpty(domainOptionIds)) {
+            spec = spec.and(UserSpecification.hasDomainOptions(domainOptionIds));
         }
 
         Page<User> resultPage = userRepository.findAll(spec, paging);
