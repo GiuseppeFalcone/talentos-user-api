@@ -2,6 +2,8 @@ package com.certimetergroup.easycv.userapi.repository.specification;
 
 import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
 import com.certimetergroup.easycv.userapi.model.User;
+import com.certimetergroup.easycv.userapi.model.UserDomainOption;
+import jakarta.persistence.criteria.Join;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
@@ -13,39 +15,53 @@ import java.util.Set;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class UserSpecification {
 
-    public static Specification<User> containsUsername(String username) {
+    public static Specification<User> search(String text) {
         return (root, query, cb) -> {
-            if (!StringUtils.hasText(username)) {
-                return cb.conjunction();
-            }
-            return cb.like(cb.lower(root.get("username")), "%" + username.toLowerCase() + "%");
-        };
-    }
 
-    public static Specification<User> hasUsername(String username) {
-        return (root, query, cb) -> {
-            if (!StringUtils.hasText(username)) {
+            if (!StringUtils.hasText(text))
                 return cb.conjunction();
-            }
-            return cb.equal(cb.lower(root.get("username")), username.toLowerCase());
+
+            String pattern = "%" + text.toLowerCase() + "%";
+            return cb.or(
+                    cb.like(cb.lower(root.get("username")), pattern),
+                    cb.like(cb.lower(root.get("firstName")), pattern),
+                    cb.like(cb.lower(root.get("lastName")), pattern)
+            );
         };
     }
 
     public static Specification<User> hasRole(UserRoleEnum role) {
         return (root, query, cb) -> {
-            if (role == null) {
+
+            if (role == null)
                 return cb.conjunction();
-            }
+
             return cb.equal(root.get("role"), role);
         };
     }
 
     public static Specification<User> idIn(Set<Long> ids) {
         return (root, query, cb) -> {
-            if (CollectionUtils.isEmpty(ids)) {
+
+            if (CollectionUtils.isEmpty(ids))
                 return cb.disjunction();
-            }
+
             return root.get("id").in(ids);
+        };
+    }
+
+    public static Specification<User> hasDomainOptions(Set<Long> domainOptionIds) {
+        return (root, query, cb) -> {
+
+            if (CollectionUtils.isEmpty(domainOptionIds))
+                return cb.conjunction();
+
+            if (query != null)
+                query.distinct(true);
+
+            Join<User, UserDomainOption> join = root.join("userDomainOptions");
+
+            return join.get("domainOptionId").in(domainOptionIds);
         };
     }
 }

@@ -18,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/users")
@@ -32,11 +33,13 @@ public class UserController {
     public ResponseEntity<Response<PagedModel<UserLightDto>>> getUsers(
             @RequestParam(defaultValue = "1") @Positive(message = "Page must be >= 1") Integer page,
             @RequestParam(defaultValue = "5") @Positive(message = "Page size must be >= 0") Integer pageSize,
-            @RequestParam(required = false) String queryUsername,
-            @RequestParam(required = false) UserRoleEnum queryRole) {
+            @RequestParam(required = false) String searchString,
+            @RequestParam(required = false) UserRoleEnum queryRole,
+            @RequestParam(required = false) Set<Long> domainOptionIds
+            ) {
 
         return ResponseEntity.ok().body(
-                new Response<>(ResponseEnum.SUCCESS, userService.getUsers(page, pageSize, queryUsername, queryRole)));
+                new Response<>(ResponseEnum.SUCCESS, userService.getUsers(page, pageSize, searchString, queryRole, domainOptionIds)));
     }
 
     @GetMapping("/{userId}")
