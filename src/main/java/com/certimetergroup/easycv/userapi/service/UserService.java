@@ -7,7 +7,6 @@ import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
 import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
 import com.certimetergroup.easycv.commons.exception.FailureException;
 import com.certimetergroup.easycv.commons.response.dto.user.UserLightDto;
-import com.certimetergroup.easycv.userapi.context.RequestContext;
 import com.certimetergroup.easycv.userapi.mapper.UserDomainOptionMapper;
 import com.certimetergroup.easycv.userapi.mapper.UserMapper;
 import com.certimetergroup.easycv.userapi.model.User;
@@ -32,7 +31,6 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class UserService {
-    private final RequestContext requestContext;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
@@ -40,7 +38,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public PagedModel<UserLightDto> getUsers(Integer page, Integer pageSize, String searchString,
-                                        UserRoleEnum queryRole, Set<Long> domainOptionIds) {
+                                        UserRoleEnum queryRole, Set<Long> domainOptionIds, Set<Long> queryUserIds) {
         Pageable paging = PageRequest.of(page - 1, pageSize);
 
         Specification<User> spec = Specification.unrestricted();
@@ -51,8 +49,8 @@ public class UserService {
         if (queryRole != null)
             spec = spec.and(UserSpecification.hasRole(queryRole));
 
-        if (requestContext.getUserRole() == UserRoleEnum.MANAGER) {
-            spec = spec.and(UserSpecification.idIn(requestContext.getEmployeeIds()));
+        if (queryUserIds != null && !queryUserIds.isEmpty()) {
+            spec = spec.and(UserSpecification.idIn(queryUserIds));
         }
 
         if (!CollectionUtils.isEmpty(domainOptionIds)) {
@@ -104,6 +102,10 @@ public class UserService {
         String password = CredentialUtil.createPassword();
         createdUser.setUsername(username);
         createdUser.setPasswordHash(passwordEncoder.encode(password));
+        if (createUserDto.getManagerId() != null) {
+            userRepository.findById(createUserDto.getManagerId())
+                    .ifPresent(createdUser::setManager);
+        }
         userRepository.save(createdUser);
         return Credential.builder().username(username).password(password).build();
     }
@@ -113,8 +115,10 @@ public class UserService {
         if (!userId.equals(userDto.getUserId()))
             throw new FailureException(ResponseEnum.BAD_REQUEST, "Path user id does not match body user id");
         Optional<User> optionalUser = userRepository.findById(userId);
+
         if (optionalUser.isEmpty())
             throw new FailureException(ResponseEnum.NOT_FOUND, "No user found with provided id");
+
         User user = optionalUser.get();
         User manager = this.getUserEntity(userDto.getManagerId());
         Set<User> employees = Set.copyOf(userRepository.findAllById(userDto.getEmployeeIds()));

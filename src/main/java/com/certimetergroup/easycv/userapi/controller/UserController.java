@@ -35,11 +35,12 @@ public class UserController {
             @RequestParam(defaultValue = "5") @Positive(message = "Page size must be >= 0") Integer pageSize,
             @RequestParam(required = false) String searchString,
             @RequestParam(required = false) UserRoleEnum queryRole,
-            @RequestParam(required = false) Set<Long> domainOptionIds
+            @RequestParam(required = false) Set<Long> domainOptionIds,
+            @RequestParam(required = false) Set<Long> queryUserIds
             ) {
 
         return ResponseEntity.ok().body(
-                new Response<>(ResponseEnum.SUCCESS, userService.getUsers(page, pageSize, searchString, queryRole, domainOptionIds)));
+                new Response<>(ResponseEnum.SUCCESS, userService.getUsers(page, pageSize, searchString, queryRole, domainOptionIds, queryUserIds)));
     }
 
     @GetMapping("/{userId}")
