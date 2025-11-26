@@ -64,4 +64,13 @@ public class UserSpecification {
             return join.get("domainOptionId").in(domainOptionIds);
         };
     }
+
+    public static Specification<User> usernameEquals(String username) {
+        return (root, query, cb) -> {
+            if (!StringUtils.hasText(username))
+                return cb.conjunction();
+
+            return cb.equal(root.get("username"), username);
+        };
+    }
 }
