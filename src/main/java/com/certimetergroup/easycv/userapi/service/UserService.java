@@ -38,7 +38,8 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public PagedModel<UserLightDto> getUsers(Integer page, Integer pageSize, String searchString,
-                                        UserRoleEnum queryRole, Set<Long> domainOptionIds, Set<Long> queryUserIds) {
+                                             UserRoleEnum queryRole, Set<Long> domainOptionIds,
+                                             Set<Long> queryUserIds, String matchUsername) {
         Pageable paging = PageRequest.of(page - 1, pageSize);
 
         Specification<User> spec = Specification.unrestricted();
@@ -55,6 +56,10 @@ public class UserService {
 
         if (!CollectionUtils.isEmpty(domainOptionIds)) {
             spec = spec.and(UserSpecification.hasDomainOptions(domainOptionIds));
+        }
+
+        if (StringUtils.hasText(matchUsername)) {
+            spec = spec.and(UserSpecification.usernameEquals(matchUsername));
         }
 
         Page<User> resultPage = userRepository.findAll(spec, paging);

@@ -36,11 +36,13 @@ public class UserController {
             @RequestParam(required = false) String searchString,
             @RequestParam(required = false) UserRoleEnum queryRole,
             @RequestParam(required = false) Set<Long> domainOptionIds,
-            @RequestParam(required = false) Set<Long> queryUserIds
+            @RequestParam(required = false) Set<Long> queryUserIds,
+            @RequestParam(required = false) String matchUsername
             ) {
 
         return ResponseEntity.ok().body(
-                new Response<>(ResponseEnum.SUCCESS, userService.getUsers(page, pageSize, searchString, queryRole, domainOptionIds, queryUserIds)));
+                new Response<>(ResponseEnum.SUCCESS, userService.getUsers(page, pageSize, searchString, queryRole,
+                        domainOptionIds, queryUserIds, matchUsername)));
     }
 
     @GetMapping("/{userId}")

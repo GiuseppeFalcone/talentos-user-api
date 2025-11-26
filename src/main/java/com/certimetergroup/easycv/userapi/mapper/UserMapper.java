@@ -56,6 +56,5 @@ public interface UserMapper {
     @Mapping(target = "manager", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "employees", ignore = true)
-    @Mapping(target = "email", ignore = true)
     void updateEntityFromLightDto(@MappingTarget User user, UserLightDto userLightDto);
 }
