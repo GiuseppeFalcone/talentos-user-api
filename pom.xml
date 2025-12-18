@@ -8,11 +8,11 @@
 		<version>3.5.7</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.certimetergroup.easycv</groupId>
+	<groupId>com.certimetergroup.talentos</groupId>
 	<artifactId>user-api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>user-api</name>
-	<description>Restful microservice for user related data and authentication for EasyCV project</description>
+	<description>Restful microservice for user related data and authentication for TalentOS project</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -88,7 +88,7 @@
 		</dependency>
 
         <dependency>
-            <groupId>com.certimetergroup.easycv</groupId>
+            <groupId>com.certimetergroup.talentos</groupId>
             <artifactId>commons</artifactId>
             <version>0.0.1-SNAPSHOT</version>
         </dependency>

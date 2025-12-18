@@ -1,4 +1,4 @@
-package com.certimetergroup.easycv.userapi.model;
+package com.certimetergroup.talentos.userapi.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;

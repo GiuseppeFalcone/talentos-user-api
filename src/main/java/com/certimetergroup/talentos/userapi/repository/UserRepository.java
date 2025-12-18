@@ -1,6 +1,6 @@
-package com.certimetergroup.easycv.userapi.repository;
+package com.certimetergroup.talentos.userapi.repository;
 
-import com.certimetergroup.easycv.userapi.model.User;
+import com.certimetergroup.talentos.userapi.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

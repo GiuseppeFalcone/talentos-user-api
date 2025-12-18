@@ -1,10 +1,10 @@
-package com.certimetergroup.easycv.userapi.mapper;
+package com.certimetergroup.talentos.userapi.mapper;
 
-import com.certimetergroup.easycv.commons.response.dto.user.CreateUserDto;
-import com.certimetergroup.easycv.commons.response.dto.user.UserDto;
-import com.certimetergroup.easycv.commons.response.dto.user.UserLightDto;
-import com.certimetergroup.easycv.userapi.model.User;
-import com.certimetergroup.easycv.userapi.model.UserDomainOption;
+import com.certimetergroup.talentos.commons.response.dto.user.CreateUserDto;
+import com.certimetergroup.talentos.commons.response.dto.user.UserDto;
+import com.certimetergroup.talentos.commons.response.dto.user.UserLightDto;
+import com.certimetergroup.talentos.userapi.model.User;
+import com.certimetergroup.talentos.userapi.model.UserDomainOption;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;

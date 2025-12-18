@@ -1,8 +1,8 @@
-package com.certimetergroup.easycv.userapi.repository.specification;
+package com.certimetergroup.talentos.userapi.repository.specification;
 
-import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
-import com.certimetergroup.easycv.userapi.model.User;
-import com.certimetergroup.easycv.userapi.model.UserDomainOption;
+import com.certimetergroup.talentos.commons.enumeration.UserRoleEnum;
+import com.certimetergroup.talentos.userapi.model.User;
+import com.certimetergroup.talentos.userapi.model.UserDomainOption;
 import jakarta.persistence.criteria.Join;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

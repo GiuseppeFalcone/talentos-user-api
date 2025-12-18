@@ -1,7 +1,7 @@
-package com.certimetergroup.easycv.userapi.config.password;
+package com.certimetergroup.talentos.userapi.config.password;
 
-import com.certimetergroup.easycv.commons.exception.FailureException;
-import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
+import com.certimetergroup.talentos.commons.exception.FailureException;
+import com.certimetergroup.talentos.commons.enumeration.ResponseEnum;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

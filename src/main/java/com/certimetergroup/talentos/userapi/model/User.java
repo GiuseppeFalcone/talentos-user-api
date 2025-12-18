@@ -1,6 +1,6 @@
-package com.certimetergroup.easycv.userapi.model;
+package com.certimetergroup.talentos.userapi.model;
 
-import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
+import com.certimetergroup.talentos.commons.enumeration.UserRoleEnum;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

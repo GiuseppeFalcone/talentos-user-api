@@ -3,7 +3,7 @@
     <option name="envFilePaths">
       <option value="$PROJECT_DIR$/src/main/resources/.env" />
     </option>
-    <option name="MAIN_CLASS_NAME" value="com.certimetergroup.easycv.userapi.UserApiApplication" />
+    <option name="MAIN_CLASS_NAME" value="com.certimetergroup.talentos.userapi.UserApiApplication" />
     <module name="userapi" />
     <method v="2">
       <option name="Make" enabled="true" />

@@ -1,4 +1,4 @@
-package com.certimetergroup.easycv.userapi.utility;
+package com.certimetergroup.talentos.userapi.utility;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

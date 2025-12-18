@@ -1,13 +1,13 @@
-package com.certimetergroup.easycv.userapi.controller;
+package com.certimetergroup.talentos.userapi.controller;
 
-import com.certimetergroup.easycv.commons.response.authentication.Credential;
-import com.certimetergroup.easycv.commons.response.dto.user.CreateUserDto;
-import com.certimetergroup.easycv.commons.enumeration.ResponseEnum;
-import com.certimetergroup.easycv.commons.enumeration.UserRoleEnum;
-import com.certimetergroup.easycv.commons.response.Response;
-import com.certimetergroup.easycv.commons.response.dto.user.UserDto;
-import com.certimetergroup.easycv.commons.response.dto.user.UserLightDto;
-import com.certimetergroup.easycv.userapi.service.UserService;
+import com.certimetergroup.talentos.commons.response.authentication.Credential;
+import com.certimetergroup.talentos.commons.response.dto.user.CreateUserDto;
+import com.certimetergroup.talentos.commons.enumeration.ResponseEnum;
+import com.certimetergroup.talentos.commons.enumeration.UserRoleEnum;
+import com.certimetergroup.talentos.commons.response.Response;
+import com.certimetergroup.talentos.commons.response.dto.user.UserDto;
+import com.certimetergroup.talentos.commons.response.dto.user.UserLightDto;
+import com.certimetergroup.talentos.userapi.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
