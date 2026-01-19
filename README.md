@@ -1,93 +1,282 @@
-# user-api
+# TalentOS User API
 
+A RESTful microservice for user management and authentication, built as part of the TalentOS project. This Spring Boot application provides comprehensive user operations including CRUD functionality, authentication, and role-based access control.
 
+## 📋 Table of Contents
 
-## Getting started
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Running the Application](#running-the-application)
+- [API Documentation](#api-documentation)
+- [Database Setup](#database-setup)
+- [Project Structure](#project-structure)
+- [Testing](#testing)
+- [Contributing](#contributing)
+- [License](#license)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## ✨ Features
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **User Management**: Complete CRUD operations for user accounts
+- **Authentication**: Secure login and token-based authentication with refresh tokens
+- **Password Security**: Argon2id password hashing with configurable pepper
+- **Role-Based Access**: Support for multiple user roles (SUPERADMIN, ADMIN, MANAGER, EMPLOYEE)
+- **Advanced Search**: Filter users by role, domain options, username, and search strings
+- **Pagination**: Efficient data retrieval with customizable page size
+- **Password Reset**: Secure password reset functionality
+- **API Documentation**: Integrated Swagger/OpenAPI documentation
+- **Data Validation**: Request validation using Jakarta Bean Validation
+- **Exception Handling**: Centralized exception handling with meaningful error responses
 
-## Add your files
+## 🛠 Technology Stack
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+- **Java 25**
+- **Spring Boot 3.5.7**
+  - Spring Data JPA
+  - Spring Web
+  - Spring Validation
+  - Spring Security Crypto
+- **MySQL** - Database
+- **Hibernate** - ORM
+- **MapStruct 1.6.3** - Object mapping
+- **Lombok 1.18.42** - Boilerplate code reduction
+- **Argon2** (BouncyCastle) - Password hashing
+- **SpringDoc OpenAPI 2.8.13** - API documentation
+- **Maven** - Build tool
+
+## 📦 Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+- **Java Development Kit (JDK) 25** or higher
+- **Maven 3.6+**
+- **MySQL 8.0+**
+- **Git**
+
+## 🚀 Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/GiuseppeFalcone/talentos-user-api.git
+   cd talentos-user-api
+   ```
+
+2. **Build the project**
+   ```bash
+   ./mvnw clean install
+   ```
+   
+   Or on Windows:
+   ```bash
+   mvnw.cmd clean install
+   ```
+
+## ⚙️ Configuration
+
+### Environment Variables
+
+Create a `.env` file in the `src/main/resources` directory based on the `.env.example` template:
+
+```bash
+# Spring Profile (dev, test, prod)
+SPRING_PROFILES_ACTIVE=dev
+
+# Server Port
+PORT=8080
+
+# Database URLs for different environments
+SQL_DB_URL_DEV=jdbc:mysql://localhost:3306/talentos_dev
+SQL_DB_URL_TEST=jdbc:mysql://localhost:3306/talentos_test
+SQL_DB_URL_PROD=jdbc:mysql://localhost:3306/talentos_prod
+
+# Database Credentials
+SQL_DB_USER=your_username
+SQL_DB_PSW=your_password
+
+# Password Security
+PASSWORD_PEPPER=your_random_secret_string
+```
+
+### Application Profiles
+
+The application supports multiple profiles:
+- **dev**: Development environment
+- **test**: Testing environment
+- **prod**: Production environment
+
+Profile-specific configurations are available in:
+- `src/main/resources/application-dev.properties`
+- `src/main/resources/application-test.properties`
+- `src/main/resources/application-prod.properties`
+
+## ▶️ Running the Application
+
+### Using Maven
+
+```bash
+./mvnw spring-boot:run
+```
+
+Or on Windows:
+```bash
+mvnw.cmd spring-boot:run
+```
+
+### Using Java
+
+```bash
+java -jar target/user-api-0.0.1-SNAPSHOT.jar
+```
+
+The application will start on the configured port (default: 8080).
+
+## 📚 API Documentation
+
+### Swagger UI
+
+Once the application is running, access the interactive API documentation at:
 
 ```
-cd existing_repo
-git remote add origin https://git.certimetergroup.com/lutech-certimeter-academy/stage/academy_falconegiuseppe_easycv/user-api.git
-git branch -M master
-git push -uf origin master
+http://localhost:8080/api/user-api/docs/swagger-ui.html
 ```
 
-## Integrate with your tools
+### OpenAPI Specification
 
-- [ ] [Set up project integrations](https://git.certimetergroup.com/lutech-certimeter-academy/stage/academy_falconegiuseppe_easycv/user-api/-/settings/integrations)
+The raw OpenAPI specification is available at:
 
-## Collaborate with your team
+```
+http://localhost:8080/api/user-api/docs
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Postman Collection
 
-## Test and Deploy
+A Postman collection with pre-configured requests and tests is included in the repository:
+- **File**: `user-api-postman-collection.json`
+- Import this file into Postman to quickly test all endpoints
 
-Use the built-in continuous integration in GitLab.
+### Main Endpoints
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+#### User Operations
+- `GET /api/users` - Get paginated list of users with optional filters
+- `GET /api/users/{userId}` - Get user details by ID
+- `POST /api/users` - Create a new user
+- `PUT /api/users/{userId}` - Replace user data
+- `PATCH /api/users/{userId}` - Update specific user fields
+- `DELETE /api/users/{userId}` - Delete a user
 
-***
+#### Authentication
+- `POST /api/users/auth/login` - User login
+- `GET /api/users/auth/{userId}/refresh` - Refresh user session
+- `PATCH /api/users/auth/reset` - Reset password
 
-# Editing this README
+## 🗄️ Database Setup
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Create Database
 
-## Suggestions for a good README
+```sql
+CREATE DATABASE talentos_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Import Sample Data
 
-## Name
-Choose a self-explaining name for your project.
+A sample database dump is provided in `dump-easy-cv-dev-userapi-202512181127.sql`:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```bash
+mysql -u your_username -p talentos_dev < dump-easy-cv-dev-userapi-202512181127.sql
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Database Schema
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+The main `user` table includes:
+- `id` - Primary key
+- `username` - Unique username
+- `password_hash` - Argon2id hashed password
+- `first_name` - User's first name
+- `last_name` - User's last name
+- `email` - User's email address
+- `role` - User role (SUPERADMIN, ADMIN, MANAGER, EMPLOYEE)
+- `refresh_token` - JWT refresh token
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## 📁 Project Structure
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```
+talentos-user-api/
+├── src/
+│   ├── main/
+│   │   ├── java/com/certimetergroup/talentos/userapi/
+│   │   │   ├── config/          # Configuration classes
+│   │   │   │   ├── password/    # Password security config
+│   │   │   │   └── swagger/     # Swagger/OpenAPI config
+│   │   │   ├── controller/      # REST controllers
+│   │   │   ├── mapper/          # MapStruct mappers
+│   │   │   ├── model/           # JPA entities
+│   │   │   ├── repository/      # Data repositories
+│   │   │   │   └── specification/ # JPA specifications
+│   │   │   ├── service/         # Business logic
+│   │   │   ├── utility/         # Utility classes
+│   │   │   └── UserApiApplication.java
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       ├── application-dev.properties
+│   │       ├── application-test.properties
+│   │       ├── application-prod.properties
+│   │       └── .env.example
+│   └── test/                    # Test classes
+├── pom.xml                      # Maven configuration
+├── user-api-postman-collection.json
+├── dump-easy-cv-dev-userapi-202512181127.sql
+└── README.md
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 🧪 Testing
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Run Tests
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```bash
+./mvnw test
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Or on Windows:
+```bash
+mvnw.cmd test
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Using Postman Collection
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Import the included `user-api-postman-collection.json` into Postman, which includes:
+- Pre-configured requests for all endpoints
+- JSON Schema validation scripts
+- Test assertions
 
-## License
-For open source projects, say how it is licensed.
+## 🤝 Contributing
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Contributions are welcome! Please follow these steps:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+### Development Guidelines
+
+- Follow Java coding conventions
+- Write meaningful commit messages
+- Include tests for new features
+- Update documentation as needed
+- Ensure all tests pass before submitting PR
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 👤 Author
+
+**Giuseppe Falcone**
+
+## 🙏 Acknowledgments
+
+- Part of the TalentOS project by Certimeter Group
+- Built with Spring Boot and modern Java ecosystem tools
