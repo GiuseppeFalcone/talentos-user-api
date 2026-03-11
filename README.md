@@ -1,93 +1,282 @@
-# user-api
+# User API
 
+> A RESTful microservice for user management and authentication in the TalentOS ecosystem
 
+## Overview
 
-## Getting started
+**User API** is a Spring Boot-based microservice that handles all user-related operations within the TalentOS platform. It provides a robust, scalable solution for user authentication, profile management, role-based access control, and hierarchical organizational structures (manager-employee relationships).
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+This service is a critical component of the TalentOS architecture, enabling secure user data management while integrating seamlessly with other microservices through shared domain DTOs and enumerations.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Key Features
 
-## Add your files
+- **User Authentication & Credentials**: Secure password hashing with Argon2 and pepper-based encryption
+- **Role-Based Access Control**: Support for multiple user roles with granular authorization
+- **User Management**: Create, retrieve, update, and delete user profiles
+- **Advanced Search & Filtering**: Search users by name, role, domain options, and other attributes with pagination support
+- **Hierarchical Organization**: Support for manager-employee relationships to model organizational structures
+- **Data Mapping**: Automatic DTO mapping using MapStruct for clean API contracts
+- **Input Validation**: Comprehensive validation using Jakarta Bean Validation
+- **API Documentation**: Interactive Swagger UI (OpenAPI 3.0) for API exploration
+- **Multi-Environment Configuration**: Separate profiles for dev, test, and production
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## Technology Stack
+
+| Component             | Technology              | Version |
+| --------------------- | ----------------------- | ------- |
+| **Framework**         | Spring Boot             | 3.5.7   |
+| **Language**          | Java                    | 25      |
+| **Database**          | MySQL                   | Latest  |
+| **ORM**               | Hibernate JPA           | 3.5.7   |
+| **Security**          | Spring Security Crypto  | 6.5.5   |
+| **Mapping**           | MapStruct               | 1.6.3   |
+| **Validation**        | Jakarta Bean Validation | 3.5.7   |
+| **Encryption**        | Bouncy Castle           | 1.82    |
+| **API Documentation** | SpringDoc OpenAPI       | 2.8.13  |
+| **Build Tool**        | Maven                   | 4.0.0   |
+
+## Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://git.certimetergroup.com/lutech-certimeter-academy/stage/academy_falconegiuseppe_easycv/user-api.git
-git branch -M master
-git push -uf origin master
+src/
+├── main/
+│   ├── java/com/certimetergroup/talentos/userapi/
+│   │   ├── UserApiApplication.java          # Spring Boot entry point
+│   │   ├── config/                          # Configuration classes
+│   │   │   ├── password/                    # Password security configuration
+│   │   │   └── swagger/                     # Swagger/OpenAPI configuration
+│   │   ├── controller/                      # REST endpoints
+│   │   │   ├── UserController.java          # User CRUD operations
+│   │   │   └── ExceptionController.java     # Global exception handling
+│   │   ├── service/                         # Business logic layer
+│   │   │   └── UserService.java             # User operations
+│   │   ├── repository/                      # Data access layer
+│   │   │   ├── UserRepository.java          # JPA repository
+│   │   │   └── specification/               # JPA Specifications for complex queries
+│   │   ├── mapper/                          # DTO mapping
+│   │   │   ├── UserMapper.java              # User entity ↔ DTO mapping
+│   │   │   └── UserDomainOptionMapper.java  # Domain option mapping
+│   │   ├── model/                           # Entity models
+│   │   │   ├── User.java                    # User entity
+│   │   │   └── UserDomainOption.java        # User domain options
+│   │   └── utility/                         # Utility classes
+│   │       └── CredentialUtil.java          # Credential utilities
+│   └── resources/                           # Configuration properties
+│       ├── application.properties           # Default properties
+│       ├── application-dev.properties       # Development profile
+│       ├── application-prod.properties      # Production profile
+│       └── application-test.properties      # Test profile
 ```
 
-## Integrate with your tools
+## Getting Started
 
-- [ ] [Set up project integrations](https://git.certimetergroup.com/lutech-certimeter-academy/stage/academy_falconegiuseppe_easycv/user-api/-/settings/integrations)
+### Prerequisites
 
-## Collaborate with your team
+- **Java 25** or higher
+- **Maven 3.6+**
+- **MySQL 8.0+** (configured separately)
+- Environment variables configured (see Configuration section)
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Installation
 
-## Test and Deploy
+1. **Clone the repository**
 
-Use the built-in continuous integration in GitLab.
+   ```bash
+   git clone https://git.certimetergroup.com/lutech-certimeter-academy/stage/academy_falconegiuseppe_easycv/user-api.git
+   cd user-api
+   ```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+2. **Set up environment variables**
 
-***
+   ```bash
+   export SPRING_PROFILES_ACTIVE=dev          # or prod/test
+   export PORT=8080
+   export PASSWORD_PEPPER=your-pepper-key
+   export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/userdb
+   export SPRING_DATASOURCE_USERNAME=root
+   export SPRING_DATASOURCE_PASSWORD=password
+   ```
 
-# Editing this README
+3. **Build the project**
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+   ```bash
+   ./mvnw clean package
+   ```
 
-## Suggestions for a good README
+4. **Run the application**
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+   ```bash
+   ./mvnw spring-boot:run
+   ```
 
-## Name
-Choose a self-explaining name for your project.
+   Or run the built JAR:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+   ```bash
+   java -jar target/user-api-0.0.1-SNAPSHOT.jar
+   ```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+The service will start on the configured `PORT` (default: 8080).
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## API Usage
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Base URL
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```
+http://localhost:8080/api/users
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Authentication
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+The API exposes user credentials validation through the `CredentialUtil` class, which verifies username/password combinations against stored, hashed credentials.
+
+### Example Endpoints
+
+**Get All Users (with pagination & filtering)**
+
+```bash
+GET /api/users?page=1&pageSize=10&searchString=john&queryRole=EMPLOYEE
+```
+
+**Get User by ID**
+
+```bash
+GET /api/users/{userId}
+```
+
+**Get Users by Specific Criteria**
+
+```bash
+GET /api/users?domainOptionIds=1,2,3&matchUsername=john.doe
+```
+
+### API Documentation
+
+Interactive API documentation is available at:
+
+- **Swagger UI**: `http://localhost:8080/api/user-api/docs/swagger-ui.html`
+- **OpenAPI JSON**: `http://localhost:8080/api/user-api/docs`
+
+## Configuration
+
+### Environment Profiles
+
+**Development** (`application-dev.properties`):
+
+- Enhanced logging
+- Hibernate SQL logging enabled
+- Local MySQL database
+
+**Production** (`application-prod.properties`):
+
+- Minimal logging
+- Optimized connection pooling
+- Remote database configuration
+
+**Test** (`application-test.properties`):
+
+- Test-specific database settings
+
+### Key Configuration Properties
+
+```properties
+# Application
+spring.application.name=user-api
+server.port=${PORT}
+spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+
+# Database
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
+
+# Security
+security.password.pepper=${PASSWORD_PEPPER}
+
+# Swagger/API Documentation
+springdoc.swagger-ui.enabled=true
+springdoc.api-docs.path=/api/user-api/docs
+```
+
+## Data Model
+
+### User Entity
+
+- **id**: Auto-generated primary key
+- **username**: Unique, required (max 64 chars)
+- **passwordHash**: Secure hash, required (max 128 chars)
+- **firstName**: Required user first name
+- **lastName**: Required user last name
+- **email**: Optional, validated email format
+- **role**: UserRoleEnum (ADMIN, MANAGER, EMPLOYEE, etc.)
+- **refreshToken**: Optional token for session management
+- **manager**: Optional reference to manager (implements hierarchical structure)
+- **employees**: Set of user's managed employees
+- **userDomainOptions**: Set of associated domain options
+
+## Security Features
+
+- **Password Hashing**: Argon2 with pepper-based encryption
+- **JWT Token Support**: Refresh token generation and validation
+- **Input Validation**: Comprehensive Jakarta Validation annotations
+- **SQL Injection Prevention**: Parameterized queries via JPA
+- **Email Validation**: RFC-compliant email validation
+
+## Project Statistics
+
+- **Language**: Java 25
+- **Framework**: Spring Boot 3.5.7
+- **Build System**: Maven
+- **Database**: MySQL with Hibernate ORM
+- **API Documentation**: OpenAPI 3.0 / Swagger UI
+
+## Dependencies Management
+
+All dependencies are managed through Maven's `pom.xml`. Key external dependencies include:
+
+- **Spring Boot Starters**: Web, Data JPA, Validation, Test
+- **Spring Security**: Cryptographic operations
+- **Bouncy Castle**: Enhanced encryption capabilities
+- **MapStruct**: Code generation for mapping
+- **Lombok**: Boilerplate reduction (getters, setters, builders)
+- **MySQL Connector**: Database driver
+
+To update dependencies:
+
+```bash
+./mvnw dependency:update-snapshots
+./mvnw versions:display-dependency-updates
+```
+
+## Development Guidelines
+
+### Code Structure
+
+- **Controllers**: Handle HTTP requests and delegate to services
+- **Services**: Implement business logic and data processing
+- **Repositories**: Manage database access and queries
+- **DTOs**: Transfer data between layers without exposing entities
+- **Mappers**: Convert between entities and DTOs using MapStruct
+
+### Best Practices
+
+- Use DTOs for API contracts to protect entity internals
+- Implement pagination for large result sets
+- Validate inputs at the controller level
+- Use specifications for complex JPA queries
+- Keep business logic in services, not controllers
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+When contributing to this project:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+1. Follow the existing code structure and naming conventions
+2. Validate inputs comprehensively
+3. Document complex business logic
+4. Update this README if adding new features or changing configuration
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+MIT License. See [LICENSE](LICENSE) for details.
+
+---
+
+**Developed by Giuseppe Falcone**
